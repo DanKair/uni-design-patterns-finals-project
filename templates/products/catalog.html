@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, product_card with context %}
+{% block title %}{{ active_category.name if active_category else 'Catalog' }} — {{ app_name }}{% endblock %}
+{% block content %}
+
+<nav class="crumbs"><a href="/">Home</a> / <a href="{{ url_for('catalog') }}">Catalog</a>
+  {% if active_category %} / <span>{{ active_category.name }}</span>{% endif %}</nav>
+
+<div class="catalog">
+  <aside class="sidebar">
+    <h3>Categories</h3>
+    <a href="{{ url_for('catalog') }}?q={{ q | urlencode }}&sort={{ sort }}"
+       class="side-link {% if not active_category %}active{% endif %}">{{ icon('grid', 18) }} All electronics</a>
+    {% for c in categories %}
+      <a href="{{ url_for('catalog') }}?category={{ c.slug }}&q={{ q | urlencode }}&sort={{ sort }}"
+         class="side-link {% if active_category and active_category.slug == c.slug %}active{% endif %}">
+        {{ icon(c.icon, 18) }} {{ c.name }}
+      </a>
+    {% endfor %}
+  </aside>
+
+  <section class="catalog-main">
+    <div class="catalog-head">
+      <h1>{% if q %}Results for “{{ q }}”{% elif active_category %}{{ active_category.name }}{% else %}All electronics{% endif %}
+        <span class="muted count">{{ products | length }} items</span></h1>
+      <div class="sort-pills">
+        {% for key, label in sort_labels.items() %}
+          <a class="pill {% if key == sort %}active{% endif %}"
+             href="{{ url_for('catalog') }}?q={{ q | urlencode }}&category={{ active_category.slug if active_category else '' }}&sort={{ key }}">{{ label }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if products %}
+      <div class="grid grid-4">{% for p in products %}{{ product_card(p) }}{% endfor %}</div>
+    {% else %}
+      <div class="empty">
+        {{ icon('search', 48) }}
+        <h3>Nothing found</h3>
+        <p class="muted">Try a different search or browse all categories.</p>
+        <a class="btn btn-brand" href="{{ url_for('catalog') }}">Show all products</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon with context %}
+{% block title %}My account — {{ app_name }}{% endblock %}
+{% block content %}
+<h1 class="page-title">My account</h1>
+
+<div class="account-grid">
+  <section class="panel">
+    <h3>{{ icon('user') }} Profile</h3>
+    <dl class="specs">
+      <dt>Name</dt><dd>{{ user.full_name }}</dd>
+      <dt>Email</dt><dd>{{ user.email }}</dd>
+      <dt>Role</dt><dd><span class="role role-{{ user.role }}">{{ user.role | upper }}</span></dd>
+    </dl>
+    <div class="row-actions">
+      <a class="btn btn-ghost" href="{{ url_for('order_history') }}">My orders</a>
+      <form method="post" action="{{ url_for('logout') }}"><button class="btn btn-ghost" type="submit">{{ icon('logout', 16) }} Sign out</button></form>
+    </div>
+
+    <h3 class="mt">Change password</h3>
+    <form method="post" action="{{ url_for('change_password') }}" class="form">
+      <label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label>
+      <label>New password<input type="password" name="new_password" minlength="8" autocomplete="new-password" required></label>
+      <label>Confirm new password<input type="password" name="confirm" minlength="8" autocomplete="new-password" required></label>
+      <button class="btn btn-ghost" type="submit">Change password &amp; sign out other devices</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h3>{{ icon('shield') }} Session &amp; security</h3>
+    <dl class="specs">
+      <dt>Access token expires in</dt><dd><b id="account-left">--:--</b> <span class="muted small">(lifetime {{ access_minutes }} min)</span></dd>
+      <dt>Access token ID (jti)</dt><dd><code>{{ token_jti[:12] }}…</code></dd>
+    </dl>
+
+    <h4 class="mt">Active devices ({{ sessions | length }})</h4>
+    <div class="sessions">
+      {% for s in sessions %}
+      <div class="session-row">
+        <div>
+          <b>{{ (s.user_agent or 'Unknown device')[:48] }}</b>
+          {% if s.jti == current_session %}<span class="pill-mini ok-bg">this device</span>{% endif %}
+          <div class="muted small">IP {{ s.ip_address }} · since {{ s.created_at.strftime('%d.%m %H:%M') }}</div>
+        </div>
+        {% if s.jti != current_session %}
+        <form method="post" action="{{ url_for('revoke_session', session_id=s.jti) }}">
+          <button class="btn btn-ghost btn-sm" type="submit">Sign out</button>
+        </form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <p class="muted small">“Sign out everywhere” increments your token version — every access token on every
+      device is rejected instantly — and revokes all refresh tokens.</p>
+    <div class="row-actions">
+      <button class="btn btn-ghost" id="account-extend" type="button">Extend session now</button>
+      <form method="post" action="{{ url_for('logout_all') }}" onsubmit="return confirm('Sign out on all devices?');">
+        <button class="btn btn-danger" type="submit">Sign out everywhere</button>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

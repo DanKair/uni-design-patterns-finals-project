@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, stars, visual, product_card with context %}
+{% block title %}{{ product.name }} — {{ app_name }}{% endblock %}
+{% block content %}
+
+<nav class="crumbs"><a href="/">Home</a> /
+  <a href="{{ url_for('catalog') }}?category={{ product.category_slug }}">{{ product.category_name }}</a> /
+  <span>{{ product.brand }}</span></nav>
+
+<div class="pdp">
+  <div class="pdp-gallery panel">{{ visual(product, 'lg') }}</div>
+
+  <div class="pdp-info panel">
+    <h1>{{ product.name }}</h1>
+    <div class="pdp-rating">{{ stars(product.rating) }} <b>{{ product.rating }}</b>
+      <span class="muted">· {{ product.reviews_count }} reviews · Code {{ '%06d' % product.id }}</span></div>
+
+    <p class="pdp-desc">{{ product.description }}</p>
+
+    {% if product.specs %}
+    <h3>Specifications</h3>
+    <dl class="specs">
+      {% for k, v in product.specs.items() %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}
+      <dt>Brand</dt><dd>{{ product.brand }}</dd>
+    </dl>
+    {% endif %}
+  </div>
+
+  <aside class="buybox panel">
+    <div class="price-lg">{{ product.price | money }}</div>
+    {% if product.old_price %}
+      <div><span class="old-price">{{ product.old_price | money }}</span>
+        <span class="tag-sale">−{{ product.discount_percent }}%</span></div>
+    {% endif %}
+
+    <div class="inst-box">
+      <div class="inst-row"><span>0-0-12</span><b>{{ product.monthly_payment | money }}</b><span class="muted">× 12 months</span></div>
+      <p class="muted small">No overpayment and no down payment</p>
+    </div>
+
+    {% if product.in_stock %}
+      <p class="stock ok">● In stock{% if product.stock_quantity < 10 %} · only {{ product.stock_quantity }} left{% endif %}</p>
+      <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}" class="buy-form">
+        <select name="quantity" aria-label="Quantity">
+          {% for n in range(1, [product.stock_quantity, 10] | min + 1) %}<option value="{{ n }}">{{ n }} pcs</option>{% endfor %}
+        </select>
+        <button class="btn btn-cta btn-lg" type="submit">Add to cart</button>
+      </form>
+    {% else %}
+      <p class="stock out">● Out of stock</p>
+      <button class="btn btn-disabled btn-lg btn-block" disabled>Notify me</button>
+    {% endif %}
+
+    <ul class="buy-perks">
+      <li>{{ icon('truck', 18) }} Delivery in Almaty — tomorrow, free</li>
+      <li>{{ icon('shield', 18) }} Official warranty 12 months</li>
+    </ul>
+  </aside>
+</div>
+
+{% if related %}
+<section class="section">
+  <h2 class="section-title">Similar products</h2>
+  <div class="grid grid-4">{% for p in related %}{{ product_card(p) }}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

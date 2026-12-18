@@ -1,0 +1,116 @@
+{% from "_macros.html" import icon with context %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ app_name }} — electronics with 0-0-12 instalments{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+</head>
+<body {% if session_expires_at %}data-session-expires="{{ session_expires_at }}" data-server-now="{{ now_ts() }}"{% endif %}>
+
+<div class="topbar">
+  <div class="wrap topbar-inner">
+    <span>{{ icon('pin', 14) }} Almaty</span>
+    <nav>
+      <a href="#">Delivery</a><a href="#">Instalments 0-0-12</a><a href="/docs">REST API</a>
+    </nav>
+  </div>
+</div>
+
+<header class="header">
+  <div class="wrap header-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark">E</span><span class="logo-text">Electro<b>Market</b></span>
+    </a>
+
+    <a href="{{ url_for('catalog') }}" class="btn btn-brand btn-catalog">{{ icon('grid', 18) }} Catalog</a>
+
+    <form class="search" action="{{ url_for('catalog') }}" method="get" role="search">
+      <input type="search" name="q" value="{{ q | default('') }}" placeholder="Search for iPhone, MacBook, PlayStation…" aria-label="Search">
+      <button type="submit" aria-label="Search">{{ icon('search', 18) }}</button>
+    </form>
+
+    <nav class="header-actions">
+      {% if user %}
+        <span class="session-chip" id="session-chip" title="Time left before your access token expires">
+          {{ icon('clock', 16) }} <span id="session-left">--:--</span>
+        </span>
+        {% if user.is_staff %}
+          <a href="{{ url_for('orders_board') }}" class="hdr-link">{{ icon('box') }}<span>Back-office</span></a>
+        {% endif %}
+        <a href="{{ url_for('notifications') }}" class="hdr-link" title="Notifications">{{ icon('bell') }}<span>Alerts</span>
+          {% if unread_count %}<em class="cart-badge">{{ unread_count }}</em>{% endif %}</a>
+        <a href="{{ url_for('order_history') }}" class="hdr-link">{{ icon('truck') }}<span>Orders</span></a>
+        <a href="{{ url_for('account') }}" class="hdr-link">{{ icon('user') }}<span>{{ user.first_name }}</span></a>
+      {% else %}
+        <a href="{{ url_for('login_form') }}" class="hdr-link">{{ icon('user') }}<span>Sign in</span></a>
+      {% endif %}
+      <a href="{{ url_for('view_cart') }}" class="hdr-link cart-link">
+        {{ icon('cart') }}<span>Cart</span>
+        {% if cart_count %}<em class="cart-badge">{{ cart_count }}</em>{% endif %}
+      </a>
+    </nav>
+  </div>
+
+  {% if categories %}
+  <nav class="catbar">
+    <div class="wrap catbar-inner">
+      {% for c in categories %}
+        <a href="{{ url_for('catalog') }}?category={{ c.slug }}">{{ c.name }}</a>
+      {% endfor %}
+    </div>
+  </nav>
+  {% endif %}
+</header>
+
+{% if user and user.is_staff %}
+<nav class="staffbar">
+  <div class="wrap staffbar-inner">
+    <span class="role role-{{ user.role }}">{{ user.role | upper }}</span>
+    <a href="{{ url_for('orders_board') }}">Orders board</a>
+    <a href="{{ url_for('list_products') }}">Products</a>
+    {% if user.is_admin %}<a href="{{ url_for('security_page') }}">Security &amp; IP blacklist</a>{% endif %}
+    <a href="/docs">API docs</a>
+  </div>
+</nav>
+{% endif %}
+
+<main class="wrap main">
+  {% if flash %}
+    <div class="alert alert-{{ flash[0] }}" role="status">{{ flash[1] }}</div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <a href="/" class="logo logo-sm"><span class="logo-mark">E</span><span class="logo-text">Electro<b>Market</b></span></a>
+      <p class="muted">Design Patterns final project · FastAPI · SQLAlchemy · Redis · JWT</p>
+    </div>
+    <div class="footer-cols">
+      <div><h4>Shop</h4><a href="{{ url_for('catalog') }}">Catalog</a><a href="{{ url_for('view_cart') }}">Cart</a></div>
+      <div><h4>Account</h4><a href="{{ url_for('account') }}">Profile</a><a href="{{ url_for('order_history') }}">Orders</a></div>
+      <div><h4>Developers</h4><a href="/docs">Swagger UI</a><a href="/redoc">ReDoc</a></div>
+    </div>
+  </div>
+</footer>
+
+{% if user %}
+<div class="session-toast" id="session-toast" hidden>
+  <div>
+    <strong>Your session is about to expire</strong>
+    <p>Access token expires in <span id="toast-left">1:00</span>. Stay signed in?</p>
+  </div>
+  <div class="toast-actions">
+    <form method="post" action="{{ url_for('logout') }}"><button class="btn btn-ghost" type="submit">Sign out</button></form>
+    <button class="btn btn-cta" id="session-extend" type="button">Stay signed in</button>
+  </div>
+</div>
+<script src="{{ url_for('static', path='js/session.js') }}" defer></script>
+{% endif %}
+</body>
+</html>

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Orders board — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Orders board <span class="muted count">{{ orders | length }}</span></h1>
+</div>
+<div class="sort-pills">
+  <a class="pill {% if not status %}active{% endif %}" href="{{ url_for('orders_board') }}">All</a>
+  {% for s in statuses %}<a class="pill {% if s == status %}active{% endif %}" href="{{ url_for('orders_board') }}?status={{ s }}">{{ s | capitalize }}</a>{% endfor %}
+</div>
+<div class="panel table-wrap">
+<table class="table">
+  <thead><tr><th>#</th><th>Customer</th><th>Placed</th><th>Items</th><th>Payment</th><th>Total</th><th>Status</th><th class="r">Next step (State pattern)</th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr>
+      <td><a href="{{ url_for('order_detail', order_id=o.id) }}">#{{ o.id }}</a></td>
+      <td>{{ o.user.full_name }}<br><span class="muted small">{{ o.user.email }}</span></td>
+      <td class="nowrap">{{ o.created_at.strftime('%d.%m %H:%M') }}</td>
+      <td>{{ o.item_count }}</td>
+      <td>{{ o.payment_method | capitalize }}</td>
+      <td class="nowrap"><b>{{ o.total | money }}</b></td>
+      <td><span class="status status-{{ o.status }}">{{ o.status | upper }}</span></td>
+      <td class="r nowrap">
+        <form method="post" action="{{ url_for('change_order_status', order_id=o.id) }}" class="inline">
+        {% for a in actions[o.id] %}
+          <button class="btn btn-sm {{ 'btn-danger' if a == 'cancel' else 'btn-ghost' }}" name="action" value="{{ a }}"
+            {% if a == 'cancel' %}onclick="return confirm('Cancel order #{{ o.id }}?');"{% endif %}>{{ a | capitalize }}</button>
+        {% else %}<span class="muted small">final</span>{% endfor %}
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="muted">No orders.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

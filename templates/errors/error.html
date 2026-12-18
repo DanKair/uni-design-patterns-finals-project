@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ status }} — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="empty panel">
+  <div class="err-code">{{ status }}</div>
+  <h3>{{ message }}</h3>
+  <a class="btn btn-brand" href="/">Back to home</a>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{# Reusable view pieces: inline SVG icons + product card. #}
+
+{% macro icon(name, size=20) -%}
+<svg class="ic" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == 'phone' -%}<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>
+{%- elif name == 'laptop' -%}<rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>
+{%- elif name == 'tv' -%}<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>
+{%- elif name == 'headphones' -%}<path d="M3 17v-4a9 9 0 0 1 18 0v4"/><rect x="2" y="15" width="5" height="6" rx="1.5"/><rect x="17" y="15" width="5" height="6" rx="1.5"/>
+{%- elif name == 'tablet' -%}<rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M11 18h2"/>
+{%- elif name == 'watch' -%}<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6l1-4h4l1 4M9 18l1 4h4l1-4M12 10v2l1.5 1.5"/>
+{%- elif name == 'gamepad' -%}<path d="M6 9h12a4 4 0 0 1 4 4v1a3 3 0 0 1-5.2 2L15 14H9l-1.8 2A3 3 0 0 1 2 14v-1a4 4 0 0 1 4-4z"/><path d="M7 12v2M6 13h2M16 12.5h.01M18 13.5h.01"/>
+{%- elif name == 'cart' -%}<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/>
+{%- elif name == 'user' -%}<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
+{%- elif name == 'search' -%}<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>
+{%- elif name == 'clock' -%}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+{%- elif name == 'menu' -%}<path d="M4 6h16M4 12h16M4 18h16"/>
+{%- elif name == 'box' -%}<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/>
+{%- elif name == 'shield' -%}<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>
+{%- elif name == 'truck' -%}<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>
+{%- elif name == 'percent' -%}<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>
+{%- elif name == 'pin' -%}<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>
+{%- elif name == 'logout' -%}<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>
+{%- elif name == 'bell' -%}<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+{%- elif name == 'card' -%}<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>
+{%- elif name == 'cash' -%}<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>
+{%- elif name == 'grid' -%}<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+{%- else -%}<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+{% macro stars(rating) -%}
+<span class="stars" style="--r: {{ (rating / 5 * 100) | round(1) }}%" aria-label="{{ rating }} out of 5">★★★★★</span>
+{%- endmacro %}
+
+{% macro visual(p, size='md') -%}
+<div class="pv pv-{{ p.category_slug }} pv-{{ size }}">
+  {% if p.image_url %}<img src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy">
+  {% else %}{{ icon(p.category_icon, {'sm': 40, 'md': 72}.get(size, 140)) }}{% endif %}
+  {% if p.discount_percent and size != 'sm' %}<span class="badge-sale">−{{ p.discount_percent }}%</span>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro product_card(p) -%}
+<article class="card">
+  <a href="{{ url_for('product_detail', product_id=p.id) }}" class="card-link">
+    {{ visual(p) }}
+    <h3 class="card-title">{{ p.name }}</h3>
+  </a>
+  <div class="card-rating">{{ stars(p.rating) }} <span class="muted">({{ p.reviews_count }})</span></div>
+  <div class="card-price">
+    <span class="price">{{ p.price | money }}</span>
+    {% if p.old_price %}<span class="old-price">{{ p.old_price | money }}</span>{% endif %}
+  </div>
+  <div class="installment"><span class="inst-amount">{{ p.monthly_payment | money }}</span><span class="inst-x">× 12</span></div>
+  {% if p.in_stock %}
+  <form method="post" action="{{ url_for('add_to_cart', product_id=p.id) }}">
+    <button class="btn btn-cta btn-block" type="submit">Add to cart</button>
+  </form>
+  {% else %}
+  <button class="btn btn-disabled btn-block" disabled>Out of stock</button>
+  {% endif %}
+</article>
+{%- endmacro %}

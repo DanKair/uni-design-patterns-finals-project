@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Admin · Products — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Products <span class="muted count">{{ products | length }}</span></h1>
+  <a href="{{ url_for('new_product_form') }}" class="btn btn-cta">+ Add product</a>
+</div>
+<div class="panel table-wrap">
+<table class="table">
+  <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th class="r">Actions</th></tr></thead>
+  <tbody>
+  {% for p in products %}
+    <tr>
+      <td class="muted">{{ p.id }}</td>
+      <td><a href="{{ url_for('product_detail', product_id=p.id) }}">{{ p.name }}</a><br><span class="muted small">{{ p.brand }}</span></td>
+      <td>{{ p.category_name }}</td>
+      <td>{{ p.price | money }}</td>
+      <td>{% if p.stock_quantity %}{{ p.stock_quantity }}{% else %}<span class="tag-sale">0</span>{% endif %}</td>
+      <td class="r nowrap">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('edit_product_form', product_id=p.id) }}">Edit</a>
+        <form method="post" class="inline" action="{{ url_for('delete_product', product_id=p.id) }}"
+              onsubmit="return confirm('Delete this product?');">
+          <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6">No products found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

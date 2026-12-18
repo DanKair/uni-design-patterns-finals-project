@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon with context %}
+{% block title %}My orders — {{ app_name }}{% endblock %}
+{% block content %}
+<h1 class="page-title">My orders</h1>
+{% if orders %}
+  <div class="orders">
+  {% for o in orders %}
+    <a class="panel order-row" href="{{ url_for('order_detail', order_id=o.id) }}">
+      <div><b>Order #{{ o.id }}</b><span class="muted small">{{ o.created_at.strftime('%d.%m.%Y %H:%M') }} · {{ o.items | length }} item{{ 's' if o.items | length != 1 }}</span></div>
+      <span class="status status-{{ o.status }}">{{ o.status | upper }}</span>
+      <b>{{ o.total | money }}</b>
+    </a>
+  {% endfor %}
+  </div>
+{% else %}
+  <div class="empty panel">{{ icon('truck', 56) }}<h3>No orders yet</h3>
+    <a class="btn btn-brand" href="{{ url_for('catalog') }}">Start shopping</a></div>
+{% endif %}
+{% endblock %}

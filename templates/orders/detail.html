@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon with context %}
+{% block title %}Order #{{ order.id }} — {{ app_name }}{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="{{ url_for('orders_board') if user.is_staff else url_for('order_history') }}">Orders</a> / <span>#{{ order.id }}</span></nav>
+
+{% set steps = ['pending', 'paid', 'shipped', 'delivered'] %}
+<div class="order-layout">
+  <div>
+    <section class="panel">
+      <div class="order-head">
+        <h1>Order #{{ order.id }}</h1>
+        <span class="status status-{{ order.status }}">{{ order.status | upper }}</span>
+      </div>
+      <p class="muted">Placed {{ order.created_at.strftime('%d.%m.%Y %H:%M') }} · {{ order.shipping_method | capitalize }} delivery · {{ order.shipping_address }}</p>
+
+      {% if order.status != 'cancelled' %}
+      <ol class="progress">
+        {% for s in steps %}
+          <li class="{% if steps.index(s) <= steps.index(order.status) %}done{% endif %}"><span></span>{{ s | capitalize }}</li>
+        {% endfor %}
+      </ol>
+      {% endif %}
+
+      <table class="table">
+        <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th class="r">Subtotal</th></tr></thead>
+        <tbody>
+        {% for it in order.items %}
+          <tr>
+            <td>{% if it.product_id %}<a href="{{ url_for('product_detail', product_id=it.product_id) }}">{{ it.product_name }}</a>{% else %}{{ it.product_name }}{% endif %}</td>
+            <td>{{ it.price_at_purchase | money }}</td><td>{{ it.quantity }}</td><td class="r">{{ it.subtotal | money }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><td colspan="3">Subtotal</td><td class="r">{{ order.subtotal | money }}</td></tr>
+          {% if order.discount %}<tr class="ok"><td colspan="3">Discount {% if order.promo_code %}({{ order.promo_code }}){% endif %}</td><td class="r">−{{ order.discount | money }}</td></tr>{% endif %}
+          <tr><td colspan="3">Delivery</td><td class="r">{{ 'Free' if not order.shipping_cost else (order.shipping_cost | money) }}</td></tr>
+          <tr><td colspan="3"><b>Total</b></td><td class="r"><b>{{ order.total | money }}</b></td></tr>
+        </tfoot>
+      </table>
+    </section>
+
+    {% if actions %}
+    <section class="panel">
+      <h3>{{ 'Fulfilment' if user.is_staff else 'Manage order' }}</h3>
+      <form method="post" action="{{ url_for('change_order_status', order_id=order.id) }}" class="action-row">
+        {% if user.is_staff %}<input type="text" name="note" placeholder="Note (optional), e.g. tracking number" maxlength="300">{% endif %}
+        {% for a in actions %}
+          <button class="btn {{ 'btn-danger' if a == 'cancel' else 'btn-cta' }}" name="action" value="{{ a }}"
+                  {% if a == 'cancel' %}onclick="return confirm('Cancel this order? Stock is returned and payment refunded.');"{% endif %}>
+            {{ {'pay': 'Mark as paid', 'ship': 'Mark as shipped', 'deliver': 'Mark as delivered', 'cancel': 'Cancel order'}[a] }}
+          </button>
+        {% endfor %}
+      </form>
+    </section>
+    {% endif %}
+  </div>
+
+  <aside>
+    <section class="panel">
+      <h3>{{ icon('card', 18) }} Payments</h3>
+      {% for p in order.payments %}
+        <div class="pay-row">
+          <div><b>{{ p.provider | capitalize }}</b> <span class="status status-{{ p.status }}">{{ p.status }}</span>
+            <div class="muted small">{{ p.transaction_id or 'collected on delivery' }}{% if p.attempts > 1 %} · {{ p.attempts }} attempts (auto-retry){% endif %}</div></div>
+          <b>{{ p.amount | money }}</b>
+        </div>
+      {% else %}<p class="muted">No payments yet.</p>{% endfor %}
+    </section>
+
+    <section class="panel">
+      <h3>{{ icon('clock', 18) }} History</h3>
+      <ol class="timeline">
+        {% for h in order.history | reverse %}
+          <li><b>{{ h.to_status | capitalize }}</b>
+            <span class="muted small">{{ h.created_at.strftime('%d.%m %H:%M') }}{% if h.note %} · {{ h.note }}{% endif %}</span></li>
+        {% endfor %}
+        <li><b>Created</b><span class="muted small">{{ order.created_at.strftime('%d.%m %H:%M') }}</span></li>
+      </ol>
+    </section>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon with context %}
+{% block title %}Notifications — {{ app_name }}{% endblock %}
+{% block content %}
+<h1 class="page-title">Notifications</h1>
+<div class="panel notif-list">
+  {% for n in notifications %}
+    <div class="notif {% if not n.is_read %}unread{% endif %}">
+      <span class="notif-ch ch-{{ n.channel }}">{{ {'in_app': 'App', 'email': 'Email', 'sms': 'SMS'}[n.channel] }}</span>
+      <div><b>{{ n.title }}</b><p>{{ n.body }}</p></div>
+      <span class="muted small nowrap">{{ n.created_at.strftime('%d.%m %H:%M') }}</span>
+    </div>
+  {% else %}
+    <div class="empty">{{ icon('bell', 48) }}<h3>No notifications yet</h3></div>
+  {% endfor %}
+</div>
+{% endblock %}

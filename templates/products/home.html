@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, product_card with context %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero-main">
+    <span class="hero-tag">Instalments 0-0-12</span>
+    <h1>New iPhone 16 Pro<br>from {{ 54166 | money }} / month</h1>
+    <p>No overpayment, no down payment. Approval in 1 minute.</p>
+    <a class="btn btn-light" href="{{ url_for('catalog') }}?category=smartphones">Shop smartphones</a>
+  </div>
+  <div class="hero-side">
+    <a class="promo promo-blue" href="{{ url_for('catalog') }}?category=laptops">
+      <span>Back to study</span><strong>Laptops up to −10%</strong>
+    </a>
+    <a class="promo promo-dark" href="{{ url_for('catalog') }}?category=gaming">
+      <span>Weekend deals</span><strong>Gaming gear</strong>
+    </a>
+  </div>
+</section>
+
+<section class="perks">
+  <div>{{ icon('truck', 22) }}<span><b>Free delivery</b> from 10 000 ₸</span></div>
+  <div>{{ icon('percent', 22) }}<span><b>0-0-12</b> on every product</span></div>
+  <div>{{ icon('shield', 22) }}<span><b>Official warranty</b> 12 months</span></div>
+</section>
+
+<section class="section">
+  <h2 class="section-title">Categories</h2>
+  <div class="cat-tiles">
+    {% for c in categories %}
+      <a class="cat-tile" href="{{ url_for('catalog') }}?category={{ c.slug }}">
+        <span class="cat-ic pv-{{ c.slug }}">{{ icon(c.icon, 30) }}</span>{{ c.name }}
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% if deals %}
+<section class="section">
+  <div class="section-head">
+    <h2 class="section-title">Hot deals</h2>
+    <a href="{{ url_for('catalog') }}">View all →</a>
+  </div>
+  <div class="grid">{% for p in deals %}{{ product_card(p) }}{% endfor %}</div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="section-head">
+    <h2 class="section-title">Popular right now</h2>
+    <a href="{{ url_for('catalog') }}">View all →</a>
+  </div>
+  <div class="grid">{% for p in popular %}{{ product_card(p) }}{% endfor %}</div>
+</section>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, visual with context %}
+{% block title %}Checkout — {{ app_name }}{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="{{ url_for('view_cart') }}">Cart</a> / <span>Checkout</span></nav>
+<h1 class="page-title">Checkout</h1>
+
+<form method="post" action="{{ url_for('place_order') }}" id="checkout-form" class="checkout">
+  <div class="checkout-main">
+    <section class="panel">
+      <h3><span class="step">1</span> Delivery</h3>
+      <div class="option-grid">
+        {% for key, s in shipping_options.items() %}
+        <label class="option {% if key == shipping %}selected{% endif %}">
+          <input type="radio" name="shipping" value="{{ key }}" {% if key == shipping %}checked{% endif %} data-recalc>
+          <b>{{ s.label }}</b>
+          <span class="muted small">{{ s.eta }}</span>
+          <span class="option-price">{% set c = s.cost(preview.subtotal - preview.discount) %}{{ 'Free' if c == 0 else (c | money) }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      <label class="form-label"><span>Delivery address</span>
+        <input type="text" name="address" value="{{ address }}" placeholder="Almaty, Abay ave 10, apt 5" maxlength="300">
+      </label>
+      <label class="form-label"><span>Comment for courier <span class="muted small">(optional)</span></span>
+        <input type="text" name="comment" maxlength="500" placeholder="Call 10 minutes before arriving">
+      </label>
+    </section>
+
+    <section class="panel">
+      <h3><span class="step">2</span> Payment</h3>
+      <div class="option-grid">
+        {% for key, (label, hint) in payment_options.items() %}
+        <label class="option {% if key == payment %}selected{% endif %}">
+          <input type="radio" name="payment" value="{{ key }}" {% if key == payment %}checked{% endif %} data-recalc>
+          <span class="option-ic">{{ icon({'kaspi': 'percent', 'card': 'card', 'cash': 'cash'}[key], 22) }}</span>
+          <b>{{ label }}</b>
+          <span class="muted small">{{ hint }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3><span class="step">3</span> Items ({{ cart.item_count }})</h3>
+      {% for it in cart.items %}
+      <div class="mini-line">{{ visual(it.product, 'sm') }}
+        <span>{{ it.product.name }} <span class="muted">× {{ it.quantity }}</span></span>
+        <b>{{ it.subtotal | money }}</b></div>
+      {% endfor %}
+    </section>
+  </div>
+
+  <aside class="panel summary">
+    <h3>Order summary</h3>
+    <div class="promo-row">
+      <input type="text" name="promo" value="{{ promo }}" placeholder="Promo code" aria-label="Promo code">
+      <button class="btn btn-ghost" type="submit" formmethod="get" formaction="{{ url_for('checkout_page') }}">Apply</button>
+    </div>
+    {% if promo_error %}<p class="field-error">{{ promo_error }}</p>
+    {% elif preview.promo_code %}<p class="ok small">✓ {{ promo_codes[preview.promo_code].label }}</p>{% endif %}
+    <p class="muted small">Try <code>STUDENT10</code>, <code>WELCOME5000</code> or <code>IITU2026</code>. 3+ items get −3% automatically.</p>
+
+    <div class="sum-row"><span>Items ({{ cart.item_count }})</span><span>{{ preview.subtotal | money }}</span></div>
+    {% if preview.discount %}<div class="sum-row ok"><span>Discount</span><span>−{{ preview.discount | money }}</span></div>{% endif %}
+    <div class="sum-row"><span>Delivery</span><span>{{ 'Free' if preview.shipping_cost == 0 else (preview.shipping_cost | money) }}</span></div>
+    <div class="sum-row sum-total"><span>Total</span><span>{{ preview.total | money }}</span></div>
+    <div class="inst-box"><div class="inst-row"><span>0-0-12</span><b>{{ (-(-preview.total // 12)) | money }}</b><span class="muted">× 12</span></div></div>
+
+    <button class="btn btn-cta btn-lg btn-block" type="submit">Place order · {{ preview.total | money }}</button>
+    <p class="muted small center">{{ icon('shield', 14) }} Secure checkout</p>
+  </aside>
+</form>
+
+<script>
+  // Re-calculate totals when delivery / payment option changes (GET = preview only, nothing is saved)
+  document.querySelectorAll('[data-recalc]').forEach(function (el) {
+    el.addEventListener('change', function () {
+      const form = document.getElementById('checkout-form');
+      const params = new URLSearchParams(new FormData(form));
+      params.delete('comment');
+      window.location = '{{ url_for("checkout_page") }}?' + params.toString();
+    });
+  });
+</script>
+{% endblock %}

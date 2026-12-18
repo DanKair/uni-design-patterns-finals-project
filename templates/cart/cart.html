@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, visual with context %}
+{% block title %}Cart — {{ app_name }}{% endblock %}
+{% block content %}
+<h1 class="page-title">Cart {% if cart.item_count %}<span class="muted count">{{ cart.item_count }} items</span>{% endif %}</h1>
+
+{% if cart.items %}
+<div class="cart">
+  <section class="panel cart-lines">
+    {% for line in cart.items %}
+    {% set p = line.product %}
+    <div class="cart-line">
+      <a href="{{ url_for('product_detail', product_id=p.id) }}">{{ visual(p, 'sm') }}</a>
+      <div class="cart-line-info">
+        <a href="{{ url_for('product_detail', product_id=p.id) }}" class="cart-line-name">{{ p.name }}</a>
+        <span class="muted small">{{ p.brand }} · {{ p.price | money }} each</span>
+        <form method="post" action="{{ url_for('remove_from_cart', product_id=p.id) }}">
+          <button type="submit" class="link-btn">Remove</button>
+        </form>
+      </div>
+      <form method="post" action="{{ url_for('update_cart', product_id=p.id) }}" class="qty">
+        <button name="quantity" value="{{ line.quantity - 1 }}" aria-label="Decrease">−</button>
+        <span>{{ line.quantity }}</span>
+        <button name="quantity" value="{{ line.quantity + 1 }}" aria-label="Increase"
+                {% if line.quantity >= p.stock_quantity or line.quantity >= 10 %}disabled{% endif %}>+</button>
+      </form>
+      <div class="cart-line-total">{{ line.subtotal | money }}</div>
+    </div>
+    {% endfor %}
+  </section>
+
+  <aside class="panel summary">
+    <h3>Your order</h3>
+    <div class="sum-row"><span>Items ({{ cart.item_count }})</span><span>{{ cart.total | money }}</span></div>
+    <div class="sum-row sum-total"><span>Total</span><span>{{ cart.total | money }}</span></div>
+    <div class="inst-box"><div class="inst-row"><span>0-0-12</span><b>{{ (-(-cart.total // 12)) | money }}</b><span class="muted">× 12</span></div></div>
+    <a class="btn btn-cta btn-lg btn-block" href="{{ url_for('checkout_page') }}">Proceed to checkout</a>
+    <p class="muted small center">Promo codes, delivery and payment options on the next step</p>
+  </aside>
+</div>
+{% else %}
+<div class="empty panel">
+  {{ icon('cart', 56) }}
+  <h3>Your cart is empty</h3>
+  <p class="muted">Pick something from the catalog — everything is available in 0-0-12 instalments.</p>
+  <a class="btn btn-brand" href="{{ url_for('catalog') }}">Go to catalog</a>
+</div>
+{% endif %}
+{% endblock %}

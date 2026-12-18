@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Create account — {{ app_name }}{% endblock %}
+{% block content %}
+<div class="auth-card panel">
+  <h1>Create account</h1>
+  {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url_for('register') }}" class="form">
+    <label>Full name<input type="text" name="full_name" value="{{ full_name | default('') }}" maxlength="100" autocomplete="name" required></label>
+    <label>Email<input type="email" name="email" value="{{ email | default('') }}" autocomplete="email" required></label>
+    <label>Password<input type="password" name="password" minlength="8" autocomplete="new-password" required>
+      <small class="muted">At least 8 characters, letters and digits.</small></label>
+    <label>Confirm password<input type="password" name="confirm" minlength="8" autocomplete="new-password" required></label>
+    <button class="btn btn-cta btn-lg btn-block" type="submit">Create account</button>
+  </form>
+  <p class="auth-switch">Already registered? <a href="{{ url_for('login_form') }}">Sign in</a></p>
+</div>
+{% endblock %}

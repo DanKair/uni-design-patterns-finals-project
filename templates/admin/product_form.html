@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ 'New product' if mode == 'new' else 'Edit product' }} — {{ app_name }}{% endblock %}
+{% block content %}
+<nav class="crumbs"><a href="{{ url_for('list_products') }}">Products</a> / <span>{{ 'New' if mode == 'new' else 'Edit #' ~ product_id }}</span></nav>
+<div class="panel form-panel">
+  <h1>{{ 'Add new product' if mode == 'new' else 'Edit product' }}</h1>
+  {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+  <form method="post" class="form form-2col">
+    <label class="span-2">Name<input type="text" name="name" value="{{ form.name | default('') }}" maxlength="200" required></label>
+    <label>Brand<input type="text" name="brand" value="{{ form.brand | default('') }}" maxlength="60" required></label>
+    <label>Category
+      <select name="category_id" required>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if form.category_id | string == c.id | string %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select></label>
+    <label>Price, ₸<input type="number" name="price" min="1" value="{{ form.price | default('') }}" required></label>
+    <label>Old price, ₸ <small class="muted">(optional, for discount)</small><input type="number" name="old_price" min="1" value="{{ form.old_price if form.old_price is not none else '' }}"></label>
+    <label>Stock<input type="number" name="stock_quantity" min="0" value="{{ form.stock_quantity | default(0) }}" required></label>
+    <label>Image URL <small class="muted">(optional)</small><input type="url" name="image_url" value="{{ form.image_url or '' }}" placeholder="https://…"></label>
+    <label class="span-2">Description<textarea name="description" rows="3">{{ form.description | default('') }}</textarea></label>
+    <label class="span-2">Specifications <small class="muted">one per line, “Key: Value”</small>
+      <textarea name="specs" rows="5" placeholder="Display: 6.1&quot; OLED&#10;Storage: 128 GB">{{ form.specs | default('') }}</textarea></label>
+    <div class="span-2 row-actions">
+      <button type="submit" class="btn btn-cta">{{ 'Save product' if mode == 'new' else 'Update product' }}</button>
+      <a href="{{ url_for('list_products') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
