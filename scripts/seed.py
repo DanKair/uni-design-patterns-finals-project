@@ -87,8 +87,26 @@ PRODUCTS = [
      {"Weight": "60 g", "Sensor": "HERO 2, 32 000 DPI", "Battery": "95 h"}),
 ]
 
+# Product image URLs migrated from the old electro-shop project (keyed by product name).
+# Products missing here have no image yet and fall back to the category icon in templates.
+IMAGE_URLS = {
+    "iPhone 16 Pro 256GB Desert Titanium": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQT0qZRYZMDymxKLaDIaBVCxWdRk8wmhP2dqqxhE_m0OSqyv-9VKRUhEXGL&s=10",
+    "Samsung Galaxy S25 Ultra 512GB Titanium Black": "https://video-shoper.ru/upload/iblock/bbe/00mpd10fol8q9rg9vqlbcc8f43wpxgdd.jpg",
+    "Xiaomi Redmi Note 14 Pro 8/256GB": "https://e-katalog.kz/jpg_zoom1/2827823.jpg",
+    "MacBook Air 13 M3 16/512GB Midnight": "https://evrika.com/_next/image?url=https%3A%2F%2Fcdn.evrika.com%2Fstorage%2Fproducts%2Fimages%2Fbig%2FGpPbimZXSCAha6yMenj442pRQBAYqjSoqgNwL3Um.jpg.webp&w=1080&q=75",
+    "Samsung 55\" Crystal UHD 4K DU7100": "https://images.samsung.com/is/image/samsung/p6pim/ca/un85du7100fxzc/gallery/ca-crystal-uhd-du7000-un85du7100fxzc-540111712?$1164_776_PNG$",
+    "Xiaomi TV A 43\" 2025": "https://xiaomiexclusive.ru/files/item/00114842208507____8__1200x1200.jpg",
+    "Apple AirPods Pro 2 USB-C": "https://prod-cdn.prod.asbis.io/s3size/el:t/f:webp/h:900/rt:fill/w:900/plain/s3://cms/product/22/eb/22eb7fc3f878d6ca0127f8e71e02d257/250408160013641069.webp",
+    "Sony WH-1000XM5 Black": "https://sonycenter.kz/image/cache/catalog/products/new_img/audio/wh1000xm5/naushniki-sony-wh1000xm5-01-600x600.png",
+    "JBL Charge 5 Blue": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTnF6tWjF2JBDth-wmCuTJEFDY1C0s96iQDe0QAsw8VxkiZwu6y_qmYR8M&s=10",
+    "Samsung Galaxy Tab S9 FE 6/128GB": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfBJ5U_pLBHzUFfLKVG81y6r5L98JCif80BcajqoBRmw&s=10",
+    "Sony PlayStation 5 Slim Digital": "https://m.media-amazon.com/images/I/51fM0CKG+HL.jpg",
+    "Nintendo Switch OLED White": "https://assets.nintendo.com/image/upload/ar_16:9,c_lpad,w_1240/b_white/f_auto/q_auto/ncom/en_US/products/merchandise/bundles/kirby-road-trip-bundle-115461-7/115461-switch-oled-white-console-front-1200x675",
+    "Logitech G Pro X Superlight 2": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTKtcf6WpVqKFkpQFzf_hEu7wr4IUfxUSnpaVTznMunkA&s",
+}
 
-DEMO_CUSTOMER = ("customer@electromarket.kz", "Aruzhan Customer", "Customer12345!", "+77011234567")
+
+DEMO_CUSTOMER =("customer@electromarket.kz", "Aruzhan Customer", "Customer12345!", "+77011234567")
 
 
 def _ensure_user(db: Session, email: str, name: str, password: str, role: UserRole, phone: str | None = None):
@@ -111,7 +129,14 @@ def seed() -> None:
             for name, brand, slug, price, old, stock, rating, reviews, desc, specs in PRODUCTS:
                 db.add(Product(name=name, brand=brand, category_id=slug_to_category[slug].id,
                                price=price, old_price=old, stock_quantity=stock, rating=rating,
-                               reviews_count=reviews, description=desc, specs=specs))
+                               reviews_count=reviews, description=desc, specs=specs,
+                               image_url=IMAGE_URLS.get(name)))
+            db.flush()
+
+        # Backfill for databases seeded before image URLs existed (never overwrites admin edits)
+        for product in db.query(Product).filter(Product.image_url.is_(None)):
+            if product.name in IMAGE_URLS:
+                product.image_url = IMAGE_URLS[product.name]
 
         _ensure_user(db, settings.ADMIN_EMAIL, "Store Admin", settings.ADMIN_PASSWORD, UserRole.ADMIN)
         _ensure_user(db, settings.MANAGER_EMAIL, "Dana Manager", settings.MANAGER_PASSWORD, UserRole.MANAGER)
