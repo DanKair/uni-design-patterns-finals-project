@@ -82,6 +82,10 @@ tests/                   auth, security, orders, patterns
 4. **Payment retry:** set `KaspiPaySDK.fail_next_calls = 2` (see `tests/test_orders.py`). The order is still paid, after 3 attempts.
 5. **State machine:** as manager, ship an order. It can't be cancelled after that (409).
 
+## Video Demo
+- https://youtu.be/Bqz1LQmYuDA
+- **[ElectroMarket-demo.mp4](ElectroMarket-demo.mp4)**
+
 ## Inspecting Redis from the CLI
 
 `redis-cli` only works with **real Redis** (Option B). In local mode (`REDIS_URL` empty) the app uses in-memory `fakeredis`, which lives inside the Python process, so use the admin API/UI instead. The compose file does not publish port 6379, so run the CLI inside the container:
